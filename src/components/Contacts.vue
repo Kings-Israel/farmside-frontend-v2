@@ -91,6 +91,10 @@ import {
   DialogContent,
   DialogDescription,
 } from "@/components/ui/dialog";
+import { http } from "@/lib/axios";
+import { useNotification } from "@kyvg/vue3-notification";
+
+const { notify } = useNotification();
 
 const form = ref({
   name: "",
@@ -125,9 +129,30 @@ const submitMessage = () => {
   valid.value = validPhone.valid;
 
   if (valid.value) {
-    feedbackMessage.value = "Thank you. We will get back to you soon.";
-    icon.value = ["fa", "check"];
-    color.value = "#2fb85e";
+    http.post('/contact', form.value)
+      .then((response) => {
+        notify({
+          title: "Message Sent",
+          text: "Your message has been sent successfully.",
+          type: "success",
+        });
+        form.value = {
+          name: "",
+          email: "",
+          phone_number: "",
+          message: "",
+        };
+      })
+      .catch((error) => {
+        notify({
+          title: "Error",
+          text: "An error occurred. Please try again later.",
+          type: "error",
+        });
+      })
+      .finally(() => {
+        sending.value = false;
+      });
   }
 
   sending.value = false;

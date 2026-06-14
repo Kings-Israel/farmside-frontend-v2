@@ -121,7 +121,6 @@ const applyIfPresent = (key: keyof BookingForm, value: unknown) => {
 };
 
 const applyAgentSuggestion = (suggestion: any) => {
-  console.log(suggestion)
   const details = suggestion.event_details || {};
 
   applyIfPresent("event_name", suggestion.event_name || suggestion.name);
