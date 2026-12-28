@@ -1,5 +1,9 @@
 <script setup lang="ts">
 import router from "./router";
+import OfferBanner from "./components/offers/OfferBanner.vue";
+import { startOffers } from "./lib/offers";
+
+startOffers();
 
 const DEFAULT_TRANSITION = "fade";
 let transitionName = DEFAULT_TRANSITION;
@@ -21,6 +25,7 @@ router.beforeEach(async (to, from, next) => {
 <template>
   <div id="app">
     <notifications />
+    <OfferBanner />
     <header class="site-header">
       <RouterLink :to="{ name: 'home' }" class="brand-link" aria-label="Farmside Media home">
         <img src="./assets/images/Farmside.png" class="navbar-img" alt="Farmside Media" />

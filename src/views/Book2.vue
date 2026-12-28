@@ -14,6 +14,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { http } from "@/lib/axios";
+import { useOffers } from "@/lib/offers";
 import { useNotification } from "@kyvg/vue3-notification";
 import BottomPage from "../components/BottomPage.vue";
 
@@ -34,6 +35,7 @@ interface BookingForm {
 }
 
 const { notify } = useNotification();
+const { selectedOffer } = useOffers();
 const sending = ref(false);
 const analyzing = ref(false);
 const agentFeedback = ref("");
@@ -227,6 +229,12 @@ const book = () => {
         outfit_change: form.value.outfit_change,
         number_of_outfit_changes: form.value.number_of_outfit_changes,
         description: form.value.description,
+        ...(selectedOffer.value && {
+          offer: selectedOffer.value.title,
+          ...(selectedOffer.value.promo_code && {
+            promo_code: selectedOffer.value.promo_code,
+          }),
+        }),
       },
     })
     .then((res) => {
@@ -237,6 +245,7 @@ const book = () => {
         type: "success",
       });
       resetForm();
+      selectedOffer.value = null;
     })
     .catch((err) => {
       console.error(err);
@@ -282,6 +291,21 @@ const book = () => {
 
     <section class="booking-shell">
       <form class="booking-form" @submit.prevent="book">
+        <div v-if="selectedOffer" class="form-panel selected-offer">
+          <div>
+            <h2>{{ selectedOffer.title }}</h2>
+            <p>
+              We will send this offer<template v-if="selectedOffer.promo_code">
+                and code <strong>{{ selectedOffer.promo_code }}</strong></template>
+              with your booking. Our team will check whether it applies when they
+              confirm.
+            </p>
+          </div>
+          <button type="button" class="selected-offer__remove" @click="selectedOffer = null">
+            Remove offer
+          </button>
+        </div>
+
         <div class="form-panel assistant-panel">
           <div class="panel-heading">
             <Sparkles />
@@ -543,6 +567,40 @@ h1 {
   background:
     linear-gradient(135deg, rgba(47, 184, 94, 0.1), rgba(255, 255, 255, 0) 46%),
     #ffffff;
+}
+
+.selected-offer {
+  align-items: center;
+  border-color: #2fb85e;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  justify-content: space-between;
+}
+
+.selected-offer > div {
+  flex: 1 1 280px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.selected-offer p {
+  color: #536158;
+  margin: 0;
+}
+
+.selected-offer__remove {
+  background: transparent;
+  border: 1px solid rgba(16, 20, 18, 0.24);
+  border-radius: 6px;
+  color: #101412;
+  font-weight: 800;
+  min-height: 44px;
+  padding: 0 18px;
+}
+
+.selected-offer__remove:hover {
+  background: #f6f7f1;
 }
 
 .panel-heading {

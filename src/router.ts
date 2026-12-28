@@ -19,6 +19,8 @@ const routes = [
   },
   {
     path: "/book",
+    // Offers added in the dashboard may link to /booking.
+    alias: "/booking",
     name: "book",
     component: Book2,
     meta: {
